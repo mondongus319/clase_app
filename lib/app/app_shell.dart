@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
-import '../core/widgets/app_sidebar.dart';
-import '../features/home/home_page.dart';
-import '../features/create/create_document_page.dart';
+import '../screens/new_plan/new_plan_screen.dart';
+import '../screens/history/history_screen.dart';
+import '../screens/templates/templates_screen.dart';
+import '../screens/settings/settings_screen.dart';
+import '../screens/subscription/subscription_screen.dart';
+import '../utils/constants.dart';
+import '../widgets/sidebar/app_sidebar.dart';
 
-
-
-
+/// Contenedor principal: sidebar fijo + contenido dinámico según sección.
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
 
@@ -14,14 +16,22 @@ class AppShell extends StatefulWidget {
 }
 
 class _AppShellState extends State<AppShell> {
-  int selectedIndex = 0;
+  SidebarSection _selected = SidebarSection.newPlan;
 
-  final List<Widget> pages = const [
-  HomePage(),
-  CreateDocumentPage(),
-  Center(child: Text('Recientes')),
-  Center(child: Text('Ajustes')),
-  ];
+  Widget _screenFor(SidebarSection section) {
+    switch (section) {
+      case SidebarSection.newPlan:
+        return const NewPlanScreen();
+      case SidebarSection.history:
+        return const HistoryScreen();
+      case SidebarSection.templates:
+        return const TemplatesScreen();
+      case SidebarSection.settings:
+        return const SettingsScreen();
+      case SidebarSection.subscription:
+        return const SubscriptionScreen();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -29,16 +39,13 @@ class _AppShellState extends State<AppShell> {
       body: Row(
         children: [
           AppSidebar(
-            selectedIndex: selectedIndex,
-            onItemSelected: (index) {
-              setState(() {
-                selectedIndex = index;
-              });
+            selected: _selected,
+            onSectionSelected: (section) {
+              setState(() => _selected = section);
             },
           ),
-
           Expanded(
-            child: pages[selectedIndex],
+            child: _screenFor(_selected),
           ),
         ],
       ),

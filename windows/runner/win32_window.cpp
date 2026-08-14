@@ -11,7 +11,7 @@ namespace {
 ///
 /// Redefined in case the developer's machine has a Windows SDK older than
 /// version 10.0.22000.0.
-/// See: https://docs.microsoft.com/windows/win32/api/dwmapi/ne-dwmapi-dwmwindowattribute
+/// See: [https://docs.microsoft.com/windows/win32/api/dwmapi/ne-dwmapi-dwmwindowattribute](https://docs.microsoft.com/windows/win32/api/dwmapi/ne-dwmapi-dwmwindowattribute)
 #ifndef DWMWA_USE_IMMERSIVE_DARK_MODE
 #define DWMWA_USE_IMMERSIVE_DARK_MODE 20
 #endif
@@ -212,6 +212,16 @@ Win32Window::MessageHandler(HWND hwnd,
         SetFocus(child_content_);
       }
       return 0;
+
+    case WM_GETMINMAXINFO: {
+      // Impide que el usuario reduzca la ventana por debajo del tamaño
+      // mínimo funcional del layout de tres zonas (sidebar + formulario
+      // + vista previa). Evita overflows en pantallas muy pequeñas.
+      auto* info = reinterpret_cast<MINMAXINFO*>(lparam);
+      info->ptMinTrackSize.x = 1024;
+      info->ptMinTrackSize.y = 700;
+      return 0;
+    }
 
     case WM_DWMCOLORIZATIONCOLORCHANGED:
       UpdateTheme(hwnd);

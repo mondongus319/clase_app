@@ -1,31 +1,25 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+// Prueba de humo (smoke test) de PlanIA.
+// Verifica que la aplicación arranca correctamente y que el sidebar
+// y la pantalla "Nuevo Plan" se muestran al iniciar.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-
 import 'package:ayudaprofes/app/app.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const AyudaProfesApp());
+  testWidgets('PlanIA arranca y muestra el sidebar con Nuevo Plan',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const PlanIAApp());
+    await tester.pumpAndSettle();
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    // El nombre de la app debe estar visible en el sidebar.
+    expect(find.text('PlanIA'), findsOneWidget);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    // El ítem "Nuevo Plan" debe existir y estar seleccionado por defecto.
+    expect(find.text('Nuevo Plan'), findsOneWidget);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    // La pantalla de Nuevo Plan (esqueleto actual) debe mostrarse.
+    expect(find.text('Formulario de Nuevo Plan (Etapa 4)'), findsOneWidget);
   });
 }
