@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../screens/auth/auth_controller.dart';
 import '../screens/new_plan/new_plan_screen.dart';
 import '../screens/history/history_screen.dart';
 import '../screens/templates/templates_screen.dart';
@@ -8,8 +9,12 @@ import '../utils/constants.dart';
 import '../widgets/sidebar/app_sidebar.dart';
 
 /// Contenedor principal: sidebar fijo + contenido dinámico según sección.
+/// Solo se construye cuando AuthGate ya confirmó que hay una sesión
+/// activa; por eso recibe [authController] en vez de crear el suyo.
 class AppShell extends StatefulWidget {
-  const AppShell({super.key});
+  final AuthController authController;
+
+  const AppShell({super.key, required this.authController});
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -21,7 +26,7 @@ class _AppShellState extends State<AppShell> {
   Widget _screenFor(SidebarSection section) {
     switch (section) {
       case SidebarSection.newPlan:
-        return const NewPlanScreen();
+        return NewPlanScreen(authController: widget.authController);
       case SidebarSection.history:
         return const HistoryScreen();
       case SidebarSection.templates:
@@ -43,6 +48,8 @@ class _AppShellState extends State<AppShell> {
             onSectionSelected: (section) {
               setState(() => _selected = section);
             },
+            userEmail: widget.authController.session?.email ?? '',
+            onSignOut: widget.authController.signOut,
           ),
           Expanded(
             child: _screenFor(_selected),

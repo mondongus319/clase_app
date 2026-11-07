@@ -5,11 +5,15 @@ import '../../utils/constants.dart';
 class AppSidebar extends StatelessWidget {
   final SidebarSection selected;
   final ValueChanged<SidebarSection> onSectionSelected;
+  final String userEmail;
+  final VoidCallback onSignOut;
 
   const AppSidebar({
     super.key,
     required this.selected,
     required this.onSectionSelected,
+    required this.userEmail,
+    required this.onSignOut,
   });
 
   @override
@@ -201,24 +205,25 @@ class AppSidebar extends StatelessWidget {
   }
 
   Widget _buildUserProfile(BuildContext context) {
+    final String initial = userEmail.isNotEmpty ? userEmail[0].toUpperCase() : '?';
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
-          const CircleAvatar(child: Text('PD')),
+          CircleAvatar(child: Text(initial)),
           const SizedBox(width: 12),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Profe. Daniel', style: Theme.of(context).textTheme.titleMedium),
-                Text(
-                  'daniel@colegio.edu.co',
-                  style: Theme.of(context).textTheme.bodyMedium,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
+            child: Text(
+              userEmail,
+              style: Theme.of(context).textTheme.titleMedium,
+              overflow: TextOverflow.ellipsis,
             ),
+          ),
+          IconButton(
+            tooltip: 'Cerrar sesión',
+            icon: const Icon(Icons.logout_outlined, size: 20),
+            onPressed: onSignOut,
           ),
         ],
       ),

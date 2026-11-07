@@ -35,7 +35,37 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
   google_fonts: ^8.2.1
- 
+
+  # Cliente HTTP liviano y mantenido por el equipo de Dart, usado para
+  # llamar APIs REST de proveedores de IA (Etapa 7: GeminiAIService).
+  # Se eligió sobre alternativas como `dio` (más pesado, con más
+  # funciones de las que necesitamos) o el SDK oficial de Google
+  # `google_generative_ai` (nos ataría a un solo proveedor, cuando la
+  # idea es mantener AIService intercambiable).
+  http: ^1.6.0
+
+  # ── Etapa 8: exportación real a Word ──────────────────────────────
+  # `archive` y `xml`: permiten leer/escribir el .docx (que por dentro
+  # es un .zip con XML) para rellenar plantillas con nuestro propio
+  # motor (DocxTemplateEngine), en vez de depender del paquete
+  # `docx_template` (sin actualizaciones desde 2023 y que exige crear
+  # las plantillas con "Controles de contenido" de Word, algo poco
+  # accesible para profesores/colegios). Ambos paquetes son de uso muy
+  # extendido y activamente mantenidos.
+  archive: ^4.2.0
+  xml: ^7.0.1
+
+  # `file_selector`: diálogo nativo de Windows para elegir dónde
+  # guardar el Word generado, y para que el profesor seleccione el
+  # archivo .docx de la plantilla de su institución al subirla.
+  # Paquete oficial del equipo de Flutter.
+  file_selector: ^1.1.0
+
+  # `path_provider`: ubica la carpeta de datos de la aplicación en
+  # Windows, donde se guarda la plantilla de la institución (si el
+  # profesor sube una) para que persista entre sesiones. Paquete
+  # oficial del equipo de Flutter.
+  path_provider: ^2.1.6
 
 dev_dependencies:
   flutter_test:
@@ -63,6 +93,8 @@ flutter:
   # assets:
   #   - images/a_dot_burr.jpeg
   #   - images/a_dot_ham.jpeg
+  assets:
+    - assets/templates/default_template.docx
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

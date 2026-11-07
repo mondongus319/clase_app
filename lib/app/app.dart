@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'app_shell.dart';
+import 'auth_gate.dart';
 import 'theme.dart';
 
 class PlanIAApp extends StatelessWidget {
@@ -11,7 +11,9 @@ class PlanIAApp extends StatelessWidget {
       title: 'PlanIA - Generador de Planes de Clase',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      home: const AppShell(),
+      // AuthGate decide si mostrar el login o AppShell según haya o
+      // no una sesión activa.
+      home: const AuthGate(),
     );
   }
 }

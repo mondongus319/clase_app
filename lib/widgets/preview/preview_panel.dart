@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
 import 'preview_section.dart';
 import '../buttons/outline_action_button.dart';
+import '../../models/lesson_plan.dart';
 
 /// Panel derecho: vista previa del plan de clase generado (o de ejemplo).
 class PreviewPanel extends StatelessWidget {
-  final String planTitle;
+  final LessonPlan plan;
   final VoidCallback onDownloadWord;
 
   const PreviewPanel({
     super.key,
-    required this.planTitle,
+    required this.plan,
     required this.onDownloadWord,
   });
 
@@ -47,7 +48,7 @@ class PreviewPanel extends StatelessWidget {
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          planTitle,
+                          plan.title,
                           style: Theme.of(context).textTheme.titleLarge,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -55,38 +56,35 @@ class PreviewPanel extends StatelessWidget {
                     ],
                   ),
                   const Divider(height: 28),
-                  const PreviewSection(
+                  PreviewSection(
                     title: 'Objetivos de aprendizaje',
                     icon: Icons.track_changes_outlined,
-                    color: Color(0xFF2563EB),
-                    items: [
-                      'Comprender el concepto principal del tema seleccionado.',
-                      'Aplicar lo aprendido en una actividad práctica.',
-                    ],
+                    color: const Color(0xFF2563EB),
+                    items: plan.objectives,
                   ),
-                  const PreviewSection(
+                  PreviewSection(
                     title: 'Actividades de inicio',
                     icon: Icons.play_circle_outline,
-                    color: Color(0xFF14B8A6),
-                    items: ['Activación de conocimientos previos con una pregunta guía.'],
+                    color: const Color(0xFF14B8A6),
+                    items: plan.introductionActivities,
                   ),
-                  const PreviewSection(
+                  PreviewSection(
                     title: 'Actividades de desarrollo',
                     icon: Icons.menu_book_outlined,
-                    color: Color(0xFF14B8A6),
-                    items: ['Explicación del tema con ejemplos y trabajo guiado en grupos.'],
+                    color: const Color(0xFF14B8A6),
+                    items: plan.developmentActivities,
                   ),
-                  const PreviewSection(
+                  PreviewSection(
                     title: 'Actividades de cierre',
                     icon: Icons.check_circle_outline,
-                    color: Color(0xFFD97706),
-                    items: ['Puesta en común de resultados y reflexión final.'],
+                    color: const Color(0xFFD97706),
+                    items: plan.closingActivities,
                   ),
-                  const PreviewSection(
+                  PreviewSection(
                     title: 'Evaluación',
                     icon: Icons.assignment_outlined,
-                    color: Color(0xFFD93025),
-                    items: ['Lista de cotejo y autoevaluación breve.'],
+                    color: const Color(0xFFD93025),
+                    items: plan.evaluation,
                   ),
                 ],
               ),

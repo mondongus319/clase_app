@@ -43,3 +43,7 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# PlanIA: variables de entorno locales (API keys). Nunca commitear.
+# Usar env.example.json como plantilla para crear tu propio env.json.
+env.json

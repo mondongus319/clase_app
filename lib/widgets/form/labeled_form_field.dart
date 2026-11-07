@@ -8,6 +8,7 @@ class LabeledFormField extends StatelessWidget {
   final String hintText;
   final int maxLines;
   final String? Function(String?)? validator;
+  final TextInputType? keyboardType;
 
   const LabeledFormField({
     super.key,
@@ -17,6 +18,7 @@ class LabeledFormField extends StatelessWidget {
     required this.hintText,
     this.maxLines = 1,
     this.validator,
+    this.keyboardType,
   });
 
   @override
@@ -30,6 +32,7 @@ class LabeledFormField extends StatelessWidget {
           controller: controller,
           maxLines: maxLines,
           validator: validator,
+          keyboardType: keyboardType,
           decoration: InputDecoration(
             hintText: hintText,
             prefixIcon: Icon(icon, size: 20),

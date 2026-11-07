@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'new_plan_controller.dart';
+import '../auth/auth_controller.dart';
 import '../../widgets/form/labeled_form_field.dart';
 import '../../widgets/form/duration_dropdown_field.dart';
+import '../../widgets/form/grade_dropdown_field.dart';
 import '../../widgets/form/resources_selector.dart';
 import '../../widgets/buttons/primary_action_button.dart';
 import '../../widgets/preview/preview_panel.dart';
@@ -9,7 +11,9 @@ import '../../widgets/preview/preview_panel.dart';
 /// Pantalla principal: formulario de creación de plan + vista previa.
 /// Toda la lógica vive en NewPlanController; esta clase solo construye UI.
 class NewPlanScreen extends StatefulWidget {
-  const NewPlanScreen({super.key});
+  final AuthController authController;
+
+  const NewPlanScreen({super.key, required this.authController});
 
   @override
   State<NewPlanScreen> createState() => _NewPlanScreenState();
@@ -21,7 +25,10 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
   @override
   void initState() {
     super.initState();
-    _controller = NewPlanController();
+    // El controlador necesita poder pedir un idToken vigente para
+    // llamar a la Cloud Function `generatePlan` en nombre del
+    // profesor que inició sesión (ver AuthController.getValidIdToken).
+    _controller = NewPlanController(getIdToken: widget.authController.getValidIdToken);
   }
 
   @override
@@ -33,19 +40,46 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
   Future<void> _handleGeneratePlan() async {
     await _controller.generatePlan();
     if (!mounted) return;
+
+    final error = _controller.errorMessage;
+    if (error != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error)),
+      );
+      return;
+    }
+
     if (_controller.hasGeneratedPlan) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Plan generado (simulado). Revisa la vista previa.')),
+        const SnackBar(content: Text('Plan generado. Revisa la vista previa.')),
       );
     }
   }
 
   Future<void> _handleDownloadWord() async {
-    await _controller.downloadWord();
+    if (!_controller.hasGeneratedPlan) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Genera un plan antes de descargarlo en Word.')),
+      );
+      return;
+    }
+
+    final bool saved = await _controller.downloadWord();
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Exportación a Word (simulada).')),
-    );
+
+    final String? error = _controller.wordExportError;
+    if (error != null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
+      return;
+    }
+
+    if (saved) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Documento Word generado correctamente.')),
+      );
+    }
+    // Si no hubo error y no se guardó, el usuario canceló el diálogo
+    // de "Guardar como": no mostramos ningún mensaje.
   }
 
   @override
@@ -59,7 +93,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
 
             final formPanel = _buildFormPanel(context);
             final previewPanel = PreviewPanel(
-              planTitle: _controller.previewTitle,
+              plan: _controller.previewPlan,
               onDownloadWord: _handleDownloadWord,
             );
 
@@ -152,6 +186,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                     DurationDropdownField(
                       value: _controller.duration,
                       onChanged: _controller.setDuration,
+                      customController: _controller.customDurationController,
                     ),
                     const SizedBox(height: 20),
 
@@ -161,11 +196,45 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                     ),
                     const SizedBox(height: 20),
 
+                    GradeDropdownField(
+                      value: _controller.grade,
+                      onChanged: _controller.setGrade,
+                    ),
+                    const SizedBox(height: 20),
+
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: LabeledFormField(
+                            label: 'Grupo / sección (opcional)',
+                            icon: Icons.groups_outlined,
+                            controller: _controller.groupController,
+                            hintText: 'Ej: B, 401...',
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: LabeledFormField(
+                            label: 'N.° de estudiantes (opcional)',
+                            icon: Icons.person_outline,
+                            controller: _controller.studentsCountController,
+                            hintText: 'Ej: 25',
+                            keyboardType: TextInputType.number,
+                            validator: _controller.validateStudentsCount,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+
                     LabeledFormField(
-                      label: 'Información del curso / grado',
-                      icon: Icons.groups_outlined,
-                      controller: _controller.courseInfoController,
-                      hintText: 'Ej: Grado 5°B, 25 estudiantes, nivel intermedio.',
+                      label: 'Instrucciones adicionales para la IA (opcional)',
+                      icon: Icons.tips_and_updates_outlined,
+                      controller: _controller.additionalInstructionsController,
+                      hintText:
+                          'Ej: el grupo tiene estudiantes con necesidades '
+                          'especiales, enfócate en trabajo colaborativo...',
                       maxLines: 3,
                     ),
                     const SizedBox(height: 28),
@@ -174,6 +243,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                       label: 'Generar con IA',
                       icon: Icons.auto_awesome,
                       isLoading: _controller.isGenerating,
+                      loadingLabel: 'Generando...',
                       onPressed: _handleGeneratePlan,
                     ),
                   ],
